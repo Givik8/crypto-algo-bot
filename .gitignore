@@ -1,3 +1,5 @@
 .env
 __pycache__/
 *.pyc
+data/*_cache.json
+repo_snapshot.txt

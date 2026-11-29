@@ -1,7 +1,7 @@
 """
-Загрузчик публичных дневных свечей Binance без API-ключей.
-Использует data-api.binance.vision (работает без геоблокировок в Codespaces и GitHub Actions)
-с автоматическим переключением на api.binance.com при сбое.
+Универсальный загрузчик публичных свечей Binance (15m, 1h, 4h, 1d) без API-ключей.
+Использует data-api.binance.vision (без геоблокировок в Codespaces и GitHub Actions)
+с резервным переключением на api.binance.com.
 """
 import time
 import requests
@@ -12,14 +12,13 @@ ENDPOINTS = [
 ]
 
 
-def fetch_daily_klines(symbol: str, limit: int = 260) -> list:
+def fetch_klines(symbol: str, interval: str = "1d", limit: int = 260) -> list:
     """
     Возвращает список свечей:
     [open_time_ms, open, high, low, close, volume, close_time_ms]
-    symbol передаётся в формате 'BTC/USDT' или 'BTCUSDT'.
     """
     clean_symbol = symbol.replace("/", "").upper()
-    params = {"symbol": clean_symbol, "interval": "1d", "limit": limit}
+    params = {"symbol": clean_symbol, "interval": interval, "limit": limit}
     last_error = None
 
     for url in ENDPOINTS:
@@ -29,7 +28,7 @@ def fetch_daily_klines(symbol: str, limit: int = 260) -> list:
                 last_error = f"{url} -> HTTP {resp.status_code}: {resp.text[:120]}"
                 continue
             raw = resp.json()
-            candles = [
+            return [
                 [
                     int(c[0]),     # open_time_ms
                     float(c[1]),   # open
@@ -41,9 +40,13 @@ def fetch_daily_klines(symbol: str, limit: int = 260) -> list:
                 ]
                 for c in raw
             ]
-            return candles
         except Exception as e:
             last_error = f"{url} -> {e}"
             time.sleep(0.5)
 
-    raise RuntimeError(f"Не удалось скачать свечи {symbol}. Последняя ошибка: {last_error}")
+    raise RuntimeError(f"Не удалось скачать свечи {symbol} ({interval}). Ошибка: {last_error}")
+
+
+def fetch_daily_klines(symbol: str, limit: int = 260) -> list:
+    """Обёртка для дневных свечей спотового бота."""
+    return fetch_klines(symbol, interval="1d", limit=limit)
