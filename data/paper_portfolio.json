@@ -21,7 +21,13 @@
       "equity": 1000.0,
       "cash": 1000.0,
       "positions_count": 0
+    },
+    {
+      "date": "2026-11-30",
+      "equity": 1000.0,
+      "cash": 1000.0,
+      "positions_count": 0
     }
   ],
-  "last_processed_date": "2026-11-29"
+  "last_processed_date": "2026-11-30"
 }
